@@ -1,0 +1,2374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT Verbal Question Bank — Kho Đề Giáo Viên</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              300: '#7dd3fc',
+              400: '#38bdf8',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              800: '#075985',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: #f4f8fc;
+      color: #0c4a6e;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #bae6fd;
+      border-radius: 9999px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: #7dd3fc;
+    }
+    .passage-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fade-in {
+      animation: fadeIn 0.18s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #printArea {
+      display: none;
+    }
+    .pdf-question-block {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .pdf-page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      header, main, #deleteModal, #pdfModal, #toastContainer {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f8fc] text-slate-800">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-ocean-100 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand & mobile menu button -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-ocean-200 text-ocean-700 hover:bg-ocean-50 transition"
+          aria-label="Mở danh mục domains"
+        >
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ocean-500 to-ocean-700 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold text-ocean-900 leading-tight truncate">SAT Verbal Bank</h1>
+          <p class="hidden sm:block text-xs text-ocean-600 font-medium">Kho đề &amp; quản lý câu hỏi cho giáo viên</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher (View Mode / Input Mode) -->
+      <nav class="flex items-center bg-ocean-50 p-1 rounded-xl border border-ocean-100 shrink-0" aria-label="Chuyển đổi chế độ">
+        <button
+          id="tabViewMode"
+          type="button"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-ocean-600 text-white shadow-sm"
+        >
+          <i data-lucide="library" class="w-4 h-4"></i>
+          <span>Xem kho đề</span>
+          <span id="navTotalCount" class="ml-0.5 text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white font-semibold">0</span>
+        </button>
+        <button
+          id="tabInputMode"
+          type="button"
+          class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-ocean-800 hover:bg-ocean-100/70"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Nhập câu hỏi</span>
+        </button>
+      </nav>
+
+      <!-- Backup actions -->
+      <div class="hidden md:flex items-center gap-2 shrink-0">
+        <button
+          id="exportBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ocean-200 bg-white text-ocean-700 hover:bg-ocean-50 text-xs font-semibold transition"
+          title="Xuất toàn bộ kho đề ra file JSON"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Xuất JSON</span>
+        </button>
+        <button
+          id="importBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-ocean-200 bg-white text-ocean-700 hover:bg-ocean-50 text-xs font-semibold transition"
+          title="Nhập kho đề từ file JSON đã lưu"
+        >
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Nhập JSON</span>
+        </button>
+        <input id="importFileInput" type="file" accept="application/json,.json" class="hidden" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+    <!-- ==================== VIEW MODE ==================== -->
+    <section id="viewModeSection" class="flex flex-col lg:flex-row gap-5 items-start">
+      <!-- Sidebar backdrop for mobile -->
+      <div id="sidebarBackdrop" class="fixed inset-0 bg-ocean-900/30 z-40 hidden lg:hidden"></div>
+
+      <!-- Sidebar Domain Tree -->
+      <aside
+        id="domainSidebar"
+        class="fixed lg:sticky top-0 lg:top-[84px] left-0 z-50 lg:z-10 h-full lg:h-[calc(100vh-108px)] w-80 lg:w-72 xl:w-80 bg-white lg:rounded-2xl border-r lg:border border-ocean-100 shadow-lg lg:shadow-sm flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0"
+      >
+        <div class="p-4 border-b border-ocean-100 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-ocean-900">5 Domains chính</h2>
+            <p class="text-xs text-slate-500">Chọn nhánh để lọc câu hỏi</p>
+          </div>
+          <button
+            id="closeSidebarBtn"
+            type="button"
+            class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-ocean-50 hover:text-ocean-700"
+            aria-label="Đóng danh mục"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto scrollbar-thin p-3 space-y-2" id="sidebarTree">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Mobile backup controls -->
+        <div class="md:hidden p-3 border-t border-ocean-100 flex gap-2 bg-ocean-50/50">
+          <button
+            id="exportBtnMobile"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-ocean-200 bg-white text-ocean-700 text-xs font-semibold"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Xuất JSON</span>
+          </button>
+          <button
+            id="importBtnMobile"
+            type="button"
+            class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-ocean-200 bg-white text-ocean-700 text-xs font-semibold"
+          >
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>Nhập JSON</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Question List Panel -->
+      <div class="flex-1 min-w-0 w-full space-y-4">
+        <!-- Breadcrumb & Stats Banner -->
+        <div class="bg-white rounded-2xl border border-ocean-100 shadow-sm p-4 sm:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <div id="activeBreadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ocean-600 mb-1">
+                <span>Kho đề SAT Verbal</span>
+              </div>
+              <h2 id="activeHeading" class="text-xl font-bold text-ocean-900">Tất cả câu hỏi</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                id="toggleAnswersBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50 text-ocean-800 hover:bg-ocean-100 text-xs font-semibold transition"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span>Đang hiện đáp án</span>
+              </button>
+              <button
+                id="exportPdfBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-ocean-200 bg-white text-ocean-700 hover:bg-ocean-50 text-xs font-semibold transition"
+                title="Tải file PDF của các câu hỏi đang hiển thị hoặc cả bộ đề"
+              >
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Xuất PDF</span>
+              </button>
+              <button
+                id="quickAddBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-semibold shadow-sm transition"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Thêm câu hỏi vào nhánh này</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div class="rounded-xl bg-ocean-50/70 border border-ocean-100 px-3 py-2.5">
+              <p class="text-[11px] font-medium text-ocean-700">Tổng số</p>
+              <p id="statTotal" class="text-lg font-bold text-ocean-900 leading-tight mt-0.5">0</p>
+            </div>
+            <div class="rounded-xl bg-sky-50/70 border border-sky-100 px-3 py-2.5">
+              <p class="text-[11px] font-medium text-sky-700">Easy</p>
+              <p id="statEasy" class="text-lg font-bold text-sky-800 leading-tight mt-0.5">0</p>
+            </div>
+            <div class="rounded-xl bg-blue-50/70 border border-blue-100 px-3 py-2.5">
+              <p class="text-[11px] font-medium text-blue-700">Medium</p>
+              <p id="statMedium" class="text-lg font-bold text-blue-800 leading-tight mt-0.5">0</p>
+            </div>
+            <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 px-3 py-2.5">
+              <p class="text-[11px] font-medium text-indigo-700">Hard</p>
+              <p id="statHard" class="text-lg font-bold text-indigo-900 leading-tight mt-0.5">0</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 rounded-xl bg-emerald-50/70 border border-emerald-100 px-3 py-2.5">
+              <p class="text-[11px] font-medium text-emerald-700">Đã lưu đáp án</p>
+              <p id="statAnswered" class="text-lg font-bold text-emerald-800 leading-tight mt-0.5">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="bg-white rounded-2xl border border-ocean-100 shadow-sm p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-col md:flex-row gap-3 md:items-center justify-between">
+            <!-- Difficulty Filter -->
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo độ khó">
+              <span class="text-xs font-semibold text-slate-500 mr-1">Độ khó:</span>
+              <button type="button" data-diff="all" class="diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-600 text-white">Tất cả</button>
+              <button type="button" data-diff="easy" class="diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-50 text-ocean-700 hover:bg-ocean-100">Easy</button>
+              <button type="button" data-diff="medium" class="diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-50 text-ocean-700 hover:bg-ocean-100">Medium</button>
+              <button type="button" data-diff="hard" class="diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-50 text-ocean-700 hover:bg-ocean-100">Hard</button>
+            </div>
+
+            <!-- Search & Extra filters -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <div class="relative flex-1 sm:w-56">
+                <i data-lucide="search" class="w-4 h-4 text-ocean-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="searchInput"
+                  type="text"
+                  placeholder="Tìm nội dung, đoạn văn..."
+                  class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-ocean-200 bg-ocean-50/40 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+                />
+              </div>
+              <select
+                id="answerStatusFilter"
+                class="px-2.5 py-1.5 rounded-lg border border-ocean-200 bg-white text-xs font-semibold text-ocean-800 focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                aria-label="Lọc trạng thái đáp án"
+              >
+                <option value="all">Mọi đáp án</option>
+                <option value="saved">Đã lưu đáp án</option>
+                <option value="unsaved">Chưa có đáp án</option>
+              </select>
+              <select
+                id="mockTestFilter"
+                class="hidden px-2.5 py-1.5 rounded-lg border border-ocean-200 bg-white text-xs font-semibold text-ocean-800 focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                aria-label="Lọc theo bộ đề Mock Test"
+              >
+                <option value="all">Tất cả bộ đề</option>
+              </select>
+              <select
+                id="sortOrder"
+                class="px-2.5 py-1.5 rounded-lg border border-ocean-200 bg-white text-xs font-semibold text-ocean-800 focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                aria-label="Sắp xếp"
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="oldest">Cũ nhất</option>
+                <option value="number">Theo số câu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Cards List -->
+        <div id="questionsContainer" class="space-y-4">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INPUT MODE ==================== -->
+    <section id="inputModeSection" class="hidden fade-in">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <!-- Input Form -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-ocean-100 shadow-sm p-5 sm:p-6">
+          <div class="flex items-start justify-between gap-3 pb-4 mb-5 border-b border-ocean-100">
+            <div>
+              <h2 id="formHeading" class="text-xl font-bold text-ocean-900">Nhập câu hỏi mới</h2>
+              <p class="text-sm text-slate-500 mt-0.5">Chọn đúng domain, nhánh phụ và mức độ khó trước khi lưu vào kho đề.</p>
+            </div>
+            <button
+              id="cancelEditBtn"
+              type="button"
+              class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <span>Hủy sửa</span>
+            </button>
+          </div>
+
+          <form id="questionForm" class="space-y-5">
+            <!-- Domain & Subdomain -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputDomain" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                  Domain chính <span class="text-rose-500">*</span>
+                </label>
+                <select
+                  id="inputDomain"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-ocean-200 bg-ocean-50/40 text-sm font-medium text-ocean-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+                ></select>
+              </div>
+              <div>
+                <label for="inputSubdomain" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                  Nhánh phụ (Subdomain) <span class="text-rose-500">*</span>
+                </label>
+                <select
+                  id="inputSubdomain"
+                  required
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-ocean-200 bg-ocean-50/40 text-sm font-medium text-ocean-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+                ></select>
+              </div>
+            </div>
+
+            <!-- Difficulty Picker -->
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                Độ khó (Difficulty) <span class="text-rose-500">*</span>
+              </span>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  data-form-diff="easy"
+                  class="form-diff-btn py-2.5 px-3 rounded-xl border-2 text-sm font-semibold transition flex items-center justify-center gap-1.5 border-ocean-200 bg-white text-slate-600 hover:bg-ocean-50"
+                >
+                  <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                  Easy
+                </button>
+                <button
+                  type="button"
+                  data-form-diff="medium"
+                  class="form-diff-btn py-2.5 px-3 rounded-xl border-2 text-sm font-semibold transition flex items-center justify-center gap-1.5 border-ocean-600 bg-ocean-50 text-ocean-800"
+                >
+                  <span class="w-2.5 h-2.5 rounded-full bg-ocean-600"></span>
+                  Medium
+                </button>
+                <button
+                  type="button"
+                  data-form-diff="hard"
+                  class="form-diff-btn py-2.5 px-3 rounded-xl border-2 text-sm font-semibold transition flex items-center justify-center gap-1.5 border-ocean-200 bg-white text-slate-600 hover:bg-ocean-50"
+                >
+                  <span class="w-2.5 h-2.5 rounded-full bg-indigo-700"></span>
+                  Hard
+                </button>
+              </div>
+            </div>
+
+            <!-- Extra Mock Test fields -->
+            <div id="mockTestFields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-ocean-50/70 border border-ocean-200">
+              <div class="sm:col-span-2">
+                <label for="inputTestName" class="block text-xs font-bold text-ocean-800 mb-1">
+                  Tên bộ đề (Mock Test)
+                </label>
+                <input
+                  id="inputTestName"
+                  list="existingTestNames"
+                  type="text"
+                  placeholder="Ví dụ: Mock Test #1 - Bluebook"
+                  class="w-full px-3 py-2 rounded-lg border border-ocean-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                />
+                <datalist id="existingTestNames"></datalist>
+              </div>
+              <div>
+                <label for="inputQuestionNumber" class="block text-xs font-bold text-ocean-800 mb-1">
+                  Câu số
+                </label>
+                <input
+                  id="inputQuestionNumber"
+                  type="number"
+                  min="1"
+                  max="100"
+                  placeholder="VD: 1"
+                  class="w-full px-3 py-2 rounded-lg border border-ocean-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                />
+              </div>
+            </div>
+
+            <!-- Passage -->
+            <div>
+              <label for="inputPassage" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                Đoạn văn / Ngữ liệu (Passage)
+                <span class="text-[11px] font-normal normal-case text-slate-400 ml-1">(không bắt buộc)</span>
+              </label>
+              <textarea
+                id="inputPassage"
+                rows="5"
+                placeholder="Dán đoạn văn, bảng số liệu dạng chữ, hoặc ghi chú (Text 1 / Text 2)..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+              ></textarea>
+            </div>
+
+            <!-- Question Stem -->
+            <div>
+              <label for="inputStem" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                Câu hỏi (Question Prompt) <span class="text-rose-500">*</span>
+              </label>
+              <textarea
+                id="inputStem"
+                rows="3"
+                required
+                placeholder="Ví dụ: Which choice best states the main idea of the text?"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+              ></textarea>
+            </div>
+
+            <!-- Options A, B, C, D -->
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-2">
+                Các lựa chọn đáp án
+              </span>
+              <div class="space-y-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-ocean-100 text-ocean-800 font-bold text-sm flex items-center justify-center shrink-0">A</span>
+                  <input id="inputOptA" type="text" placeholder="Nội dung đáp án A" class="flex-1 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-ocean-100 text-ocean-800 font-bold text-sm flex items-center justify-center shrink-0">B</span>
+                  <input id="inputOptB" type="text" placeholder="Nội dung đáp án B" class="flex-1 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-ocean-100 text-ocean-800 font-bold text-sm flex items-center justify-center shrink-0">C</span>
+                  <input id="inputOptC" type="text" placeholder="Nội dung đáp án C" class="flex-1 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-ocean-100 text-ocean-800 font-bold text-sm flex items-center justify-center shrink-0">D</span>
+                  <input id="inputOptD" type="text" placeholder="Nội dung đáp án D" class="flex-1 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Answer Key Picker -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wide text-ocean-800">
+                  Đáp án đúng (Key)
+                </span>
+                <button id="clearFormAnswerBtn" type="button" class="text-xs text-slate-400 hover:text-ocean-700 font-medium">
+                  Để trống (chọn sau)
+                </button>
+              </div>
+              <div class="grid grid-cols-4 gap-2.5">
+                <button type="button" data-form-ans="A" class="form-ans-btn py-2 rounded-xl border-2 border-ocean-200 bg-white text-ocean-800 font-bold text-sm hover:bg-ocean-50 transition">A</button>
+                <button type="button" data-form-ans="B" class="form-ans-btn py-2 rounded-xl border-2 border-ocean-200 bg-white text-ocean-800 font-bold text-sm hover:bg-ocean-50 transition">B</button>
+                <button type="button" data-form-ans="C" class="form-ans-btn py-2 rounded-xl border-2 border-ocean-200 bg-white text-ocean-800 font-bold text-sm hover:bg-ocean-50 transition">C</button>
+                <button type="button" data-form-ans="D" class="form-ans-btn py-2 rounded-xl border-2 border-ocean-200 bg-white text-ocean-800 font-bold text-sm hover:bg-ocean-50 transition">D</button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">Bạn có thể chọn đáp án ngay tại đây hoặc chọn &amp; lưu sau dưới mỗi câu hỏi trong chế độ xem.</p>
+            </div>
+
+            <!-- Teacher Notes / Explanation -->
+            <div>
+              <label for="inputExplanation" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+                Giải thích / Ghi chú giáo viên
+                <span class="text-[11px] font-normal normal-case text-slate-400 ml-1">(không bắt buộc)</span>
+              </label>
+              <textarea
+                id="inputExplanation"
+                rows="3"
+                placeholder="Ghi lại lý do chọn đáp án, bẫy cần nhắc học sinh, từ vựng quan trọng..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-ocean-200 bg-ocean-50/30 text-sm leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400 focus:border-ocean-400"
+              ></textarea>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+              <button
+                id="saveQuestionBtn"
+                type="submit"
+                class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white font-semibold text-sm shadow-sm transition"
+              >
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="saveBtnLabel">Lưu câu hỏi &amp; xem</span>
+              </button>
+              <button
+                id="saveAndAddAnotherBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-ocean-600 bg-white hover:bg-ocean-50 text-ocean-700 font-semibold text-sm transition"
+              >
+                <i data-lucide="list-plus" class="w-4 h-4"></i>
+                <span>Lưu &amp; nhập câu tiếp</span>
+              </button>
+              <button
+                id="resetFormBtn"
+                type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium text-sm transition"
+              >
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Làm mới</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="xl:col-span-5 xl:sticky xl:top-[84px] space-y-4">
+          <div class="bg-white rounded-2xl border border-ocean-100 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3 pb-3 border-b border-ocean-100">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-ocean-500"></span>
+                <h3 class="text-sm font-bold text-ocean-900">Xem trước câu hỏi</h3>
+              </div>
+              <span class="text-[11px] font-semibold text-ocean-600 bg-ocean-50 px-2 py-0.5 rounded-full">Live Preview</span>
+            </div>
+            <div id="livePreviewCard" class="space-y-3">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-ocean-600 to-ocean-800 rounded-2xl p-5 text-white shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <i data-lucide="info" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-1">
+                <h4 class="text-sm font-bold">Mẹo quản lý nhanh</h4>
+                <p class="text-xs text-ocean-100 leading-relaxed">
+                  Dữ liệu được lưu tự động trên trình duyệt này. Khi muốn chuyển máy tính hoặc sao lưu, hãy dùng nút <strong>Xuất JSON</strong> ở thanh trên cùng.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ocean-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl border border-ocean-100 shadow-xl max-w-sm w-full p-6 fade-in">
+      <div class="w-11 h-11 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Xóa câu hỏi này?</h3>
+      <p class="text-sm text-slate-500 mt-1">Hành động này sẽ xóa câu hỏi khỏi kho đề và không thể hoàn tác (trừ khi bạn đã xuất file JSON).</p>
+      <div class="flex gap-2.5 mt-5">
+        <button id="cancelDeleteBtn" type="button" class="flex-1 px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
+          Hủy
+        </button>
+        <button id="confirmDeleteBtn" type="button" class="flex-1 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+          Xóa câu hỏi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Export Modal -->
+  <div id="pdfModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ocean-900/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-2xl border border-ocean-100 shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto scrollbar-thin p-6 fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ocean-50 text-ocean-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-down" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-ocean-900">Xuất file PDF</h3>
+            <p class="text-xs text-slate-500">Tùy chỉnh nội dung đề hoặc câu hỏi trước khi tải xuống</p>
+          </div>
+        </div>
+        <button id="closePdfModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-ocean-50 hover:text-ocean-700 transition" aria-label="Đóng">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="pdfTitleInput" class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">
+            Tiêu đề file PDF
+          </label>
+          <input
+            id="pdfTitleInput"
+            type="text"
+            placeholder="Ví dụ: SAT Verbal — Final Mock Test"
+            class="w-full px-3.5 py-2 rounded-xl border border-ocean-200 bg-ocean-50/40 text-sm text-ocean-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-ocean-400"
+          />
+        </div>
+
+        <div id="pdfScopeSection" class="space-y-3">
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wide text-ocean-800 mb-1.5">Phạm vi xuất</span>
+            <div class="grid grid-cols-1 gap-2">
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ocean-200 bg-ocean-50/40 cursor-pointer hover:bg-ocean-50 transition">
+                <input type="radio" name="pdfScope" value="filtered" class="accent-sky-600 w-4 h-4" checked />
+                <div class="text-xs">
+                  <span class="font-semibold text-ocean-900">Các câu hỏi đang lọc / hiển thị</span>
+                  <span id="pdfFilteredCount" class="ml-1 text-ocean-600 font-bold">(0)</span>
+                </div>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ocean-200 bg-white cursor-pointer hover:bg-ocean-50/50 transition">
+                <input type="radio" name="pdfScope" value="all" class="accent-sky-600 w-4 h-4" />
+                <div class="text-xs">
+                  <span class="font-semibold text-ocean-900">Toàn bộ kho đề</span>
+                  <span id="pdfAllCount" class="ml-1 text-ocean-600 font-bold">(0)</span>
+                </div>
+              </label>
+              <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-ocean-200 bg-white cursor-pointer hover:bg-ocean-50/50 transition">
+                <input type="radio" name="pdfScope" value="custom" class="accent-sky-600 w-4 h-4" />
+                <div class="text-xs">
+                  <span class="font-semibold text-ocean-900">Tự chọn từng câu hỏi</span>
+                  <span id="pdfCustomCount" class="ml-1 text-ocean-600 font-bold">(0 đã chọn)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Number of questions limit -->
+          <div id="pdfCountBox" class="p-3 rounded-xl bg-ocean-50/50 border border-ocean-100 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="pdfLimitInput" class="text-xs font-bold text-ocean-900">Số lượng câu muốn tải</label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="pdfLimitInput"
+                  type="number"
+                  min="1"
+                  class="w-20 px-2.5 py-1 rounded-lg border border-ocean-200 bg-white text-sm font-bold text-ocean-900 text-center focus:outline-none focus:ring-2 focus:ring-ocean-400"
+                />
+                <span id="pdfLimitMaxLabel" class="text-xs text-slate-500 font-medium">/ 0</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" data-pdf-preset="5" class="pdf-preset-btn px-2 py-0.5 rounded-md border border-ocean-200 bg-white text-[11px] font-semibold text-ocean-700 hover:bg-ocean-100 transition">5 câu</button>
+                <button type="button" data-pdf-preset="10" class="pdf-preset-btn px-2 py-0.5 rounded-md border border-ocean-200 bg-white text-[11px] font-semibold text-ocean-700 hover:bg-ocean-100 transition">10 câu</button>
+                <button type="button" data-pdf-preset="27" class="pdf-preset-btn px-2 py-0.5 rounded-md border border-ocean-200 bg-white text-[11px] font-semibold text-ocean-700 hover:bg-ocean-100 transition">27 câu</button>
+                <button type="button" data-pdf-preset="max" class="pdf-preset-btn px-2 py-0.5 rounded-md border border-ocean-200 bg-white text-[11px] font-semibold text-ocean-700 hover:bg-ocean-100 transition">Tất cả</button>
+              </div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-ocean-800 cursor-pointer">
+                <input id="pdfRandomOrder" type="checkbox" class="accent-sky-600 w-3.5 h-3.5 rounded" />
+                <span>Lấy ngẫu nhiên</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Custom question checklist -->
+          <div id="pdfCustomListBox" class="hidden border border-ocean-200 rounded-xl overflow-hidden bg-white">
+            <div class="px-3 py-2 bg-ocean-50/70 border-b border-ocean-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-ocean-900">Tick các câu hỏi cần xuất</span>
+              <div class="flex items-center gap-2">
+                <button id="pdfSelectAllBtn" type="button" class="text-[11px] font-semibold text-ocean-700 hover:underline">Chọn tất cả</button>
+                <button id="pdfClearAllBtn" type="button" class="text-[11px] font-semibold text-slate-500 hover:underline">Bỏ chọn</button>
+              </div>
+            </div>
+            <div id="pdfCustomChecklist" class="max-h-40 overflow-y-auto scrollbar-thin divide-y divide-ocean-50 p-1.5 space-y-0.5"></div>
+          </div>
+        </div>
+
+        <div id="pdfSingleBanner" class="hidden p-3 rounded-xl bg-ocean-50 border border-ocean-200 text-xs text-ocean-800 font-medium">
+          Đang xuất <strong>1 câu hỏi riêng lẻ</strong> đã chọn.
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <span class="block text-xs font-bold uppercase tracking-wide text-ocean-800">Tùy chọn hiển thị</span>
+          <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+            <input id="pdfShowMeta" type="checkbox" class="accent-sky-600 w-4 h-4 rounded" checked />
+            <span>Hiện Domain, nhánh phụ &amp; độ khó</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+            <input id="pdfHighlightAnswers" type="checkbox" class="accent-sky-600 w-4 h-4 rounded" />
+            <span>Đánh dấu đáp án đúng ngay trên từng câu</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+            <input id="pdfIncludeAnswerKey" type="checkbox" class="accent-sky-600 w-4 h-4 rounded" checked />
+            <span>Kèm bảng Answer Key ở cuối file</span>
+          </label>
+          <label class="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+            <input id="pdfIncludeExplanations" type="checkbox" class="accent-sky-600 w-4 h-4 rounded" />
+            <span>Kèm giải thích / ghi chú giáo viên</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 mt-6">
+        <button
+          id="confirmDownloadPdfBtn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold shadow-sm transition disabled:opacity-60"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span id="confirmDownloadPdfLabel">Tải file PDF</span>
+        </button>
+        <button
+          id="printPdfBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-ocean-200 bg-white hover:bg-ocean-50 text-ocean-700 text-sm font-semibold transition"
+          title="Mở hộp thoại in / Save as PDF của trình duyệt"
+        >
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>In PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Area -->
+  <div id="printArea"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script>
+    const DOMAINS = [
+      {
+        id: 'information-and-ideas',
+        name: 'Information and Ideas',
+        shortName: 'Info & Ideas',
+        subdomains: [
+          { id: 'central-ideas-and-details', name: 'Central Ideas and Details' },
+          { id: 'command-of-evidence', name: 'Command of Evidence' },
+          { id: 'inferences', name: 'Inferences' }
+        ]
+      },
+      {
+        id: 'craft-and-structure',
+        name: 'Craft and Structure',
+        shortName: 'Craft & Struct',
+        subdomains: [
+          { id: 'words-in-context', name: 'Words in Context' },
+          { id: 'text-structure-and-purpose', name: 'Text Structure and Purpose' },
+          { id: 'cross-text-connections', name: 'Cross-Text Connections' }
+        ]
+      },
+      {
+        id: 'expression-of-ideas',
+        name: 'Expression of Ideas',
+        shortName: 'Expression',
+        subdomains: [
+          { id: 'rhetorical-synthesis', name: 'Rhetorical Synthesis' },
+          { id: 'transitions', name: 'Transitions' }
+        ]
+      },
+      {
+        id: 'standard-english-conventions',
+        name: 'Standard English Conventions',
+        shortName: 'Conventions',
+        subdomains: [
+          { id: 'boundaries', name: 'Boundaries' },
+          { id: 'form-structure-and-sense', name: 'Form, Structure, and Sense' }
+        ]
+      },
+      {
+        id: 'final-mock-test',
+        name: 'Final Mock Test',
+        shortName: 'Mock Test',
+        subdomains: [
+          { id: 'module-1', name: 'Module 1' },
+          { id: 'module-2', name: 'Module 2' }
+        ]
+      }
+    ];
+
+    const DIFFICULTIES = [
+      { id: 'easy', label: 'Easy', badgeClass: 'bg-sky-100 text-sky-800 border-sky-200' },
+      { id: 'medium', label: 'Medium', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
+      { id: 'hard', label: 'Hard', badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-200' }
+    ];
+
+    const STORAGE_KEY = 'sat_verbal_teacher_bank_v1';
+
+    let state = {
+      questions: [],
+      mode: 'view', // 'view' | 'input'
+      selectedDomain: 'all',
+      selectedSubdomain: 'all',
+      selectedDifficulty: 'all',
+      answerStatus: 'all',
+      selectedMockTest: 'all',
+      searchQuery: '',
+      sortOrder: 'newest',
+      showAnswers: true,
+      expandedDomains: new Set(DOMAINS.map(d => d.id)),
+      // Draft answer selections in view mode: { [questionId]: 'A' | 'B' | 'C' | 'D' | '' }
+      draftAnswers: {},
+      // Input form state
+      editingId: null,
+      formDifficulty: 'medium',
+      formAnswer: '',
+      pendingDeleteId: null,
+      pdfSingleId: null,
+      pdfSelectedIds: new Set()
+    };
+
+    function safeLoadQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function safeSaveQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.questions));
+        return true;
+      } catch (e) {
+        showToast('Không thể lưu vào trình duyệt (hãy dùng Xuất JSON để sao lưu).', 'error');
+        return false;
+      }
+    }
+
+    function getDomainObj(id) {
+      return DOMAINS.find(d => d.id === id) || null;
+    }
+
+    function getSubdomainObj(domainId, subId) {
+      const dom = getDomainObj(domainId);
+      if (!dom) return null;
+      return dom.subdomains.find(s => s.id === subId) || null;
+    }
+
+    function getDifficultyMeta(diffId) {
+      return DIFFICULTIES.find(d => d.id === diffId) || DIFFICULTIES[1];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-ocean-800 text-white'
+          : 'bg-ocean-600 text-white';
+      const iconName = type === 'error' ? 'alert-circle' : type === 'info' ? 'info' : 'check-circle-2';
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors}`;
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      if (window.lucide) lucide.createIcons({ root: el });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function generateId() {
+      return 'q_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function switchMode(newMode) {
+      state.mode = newMode;
+      const viewSec = document.getElementById('viewModeSection');
+      const inputSec = document.getElementById('inputModeSection');
+      const tabView = document.getElementById('tabViewMode');
+      const tabInput = document.getElementById('tabInputMode');
+
+      if (newMode === 'view') {
+        viewSec.classList.remove('hidden');
+        inputSec.classList.add('hidden');
+        tabView.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-ocean-600 text-white shadow-sm';
+        tabInput.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-ocean-800 hover:bg-ocean-100/70';
+        document.getElementById('navTotalCount').className = 'ml-0.5 text-xs px-1.5 py-0.5 rounded-full bg-white/20 text-white font-semibold';
+        renderViewMode();
+      } else {
+        viewSec.classList.add('hidden');
+        inputSec.classList.remove('hidden');
+        tabInput.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all bg-ocean-600 text-white shadow-sm';
+        tabView.className = 'flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg text-sm font-semibold transition-all text-ocean-800 hover:bg-ocean-100/70';
+        document.getElementById('navTotalCount').className = 'ml-0.5 text-xs px-1.5 py-0.5 rounded-full bg-ocean-200/80 text-ocean-900 font-semibold';
+        closeMobileSidebar();
+        updateLivePreview();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('domainSidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('domainSidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    function getFilteredQuestions(ignoreDifficulty = false) {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = state.questions.filter(item => {
+        if (state.selectedDomain !== 'all' && item.domainId !== state.selectedDomain) return false;
+        if (state.selectedSubdomain !== 'all' && item.subdomainId !== state.selectedSubdomain) return false;
+        if (!ignoreDifficulty && state.selectedDifficulty !== 'all' && item.difficulty !== state.selectedDifficulty) return false;
+        if (state.answerStatus === 'saved' && !item.correctAnswer) return false;
+        if (state.answerStatus === 'unsaved' && item.correctAnswer) return false;
+        if (state.selectedDomain === 'final-mock-test' && state.selectedMockTest !== 'all') {
+          if ((item.testName || '').trim() !== state.selectedMockTest) return false;
+        }
+        if (q) {
+          const hay = [
+            item.passage,
+            item.stem,
+            item.options?.A,
+            item.options?.B,
+            item.options?.C,
+            item.options?.D,
+            item.explanation,
+            item.testName
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (state.sortOrder === 'oldest') {
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      } else if (state.sortOrder === 'number') {
+        list.sort((a, b) => {
+          const na = a.questionNumber ? Number(a.questionNumber) : 9999;
+          const nb = b.questionNumber ? Number(b.questionNumber) : 9999;
+          if (na !== nb) return na - nb;
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+      } else {
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+      return list;
+    }
+
+    function countFor(domainId, subId = null, diffId = null) {
+      return state.questions.filter(item => {
+        if (domainId !== 'all' && item.domainId !== domainId) return false;
+        if (subId && item.subdomainId !== subId) return false;
+        if (diffId && item.difficulty !== diffId) return false;
+        return true;
+      }).length;
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('sidebarTree');
+      const allActive = state.selectedDomain === 'all';
+      const total = state.questions.length;
+      document.getElementById('navTotalCount').textContent = total;
+
+      let html = `
+        <button
+          type="button"
+          data-nav-domain="all"
+          data-nav-sub="all"
+          class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition ${
+            allActive ? 'bg-ocean-600 text-white shadow-sm' : 'text-ocean-900 hover:bg-ocean-50'
+          }"
+        >
+          <span class="flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Tất cả câu hỏi</span>
+          </span>
+          <span class="text-xs px-2 py-0.5 rounded-full font-bold ${
+            allActive ? 'bg-white/20 text-white' : 'bg-ocean-100 text-ocean-700'
+          }">${total}</span>
+        </button>
+      `;
+
+      DOMAINS.forEach((domain, idx) => {
+        const dCount = countFor(domain.id);
+        const isDomainSelected = state.selectedDomain === domain.id && state.selectedSubdomain === 'all';
+        const isExpanded = state.expandedDomains.has(domain.id);
+        const iconName = domain.id === 'final-mock-test' ? 'file-check-2' : 'folder';
+
+        html += `
+          <div class="rounded-xl border ${state.selectedDomain === domain.id ? 'border-ocean-200 bg-ocean-50/40' : 'border-transparent'}">
+            <div class="flex items-center gap-1 pr-1.5">
+              <button
+                type="button"
+                data-toggle-domain="${domain.id}"
+                class="p-1.5 rounded-lg text-ocean-500 hover:bg-ocean-100/70 transition shrink-0"
+                aria-label="Mở/đóng ${escapeHtml(domain.name)}"
+              >
+                <i data-lucide="${isExpanded ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4"></i>
+              </button>
+              <button
+                type="button"
+                data-nav-domain="${domain.id}"
+                data-nav-sub="all"
+                class="flex-1 min-w-0 flex items-center justify-between gap-2 py-2 px-1.5 rounded-lg text-left text-[13px] font-semibold transition ${
+                  isDomainSelected ? 'bg-ocean-600 text-white shadow-sm' : 'text-ocean-900 hover:bg-ocean-100/60'
+                }"
+              >
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0 ${isDomainSelected ? 'text-white' : 'text-ocean-500'}"></i>
+                  <span class="truncate">${idx + 1}. ${escapeHtml(domain.name)}</span>
+                </span>
+                <span class="text-[11px] px-1.5 py-0.5 rounded-full font-bold shrink-0 ${
+                  isDomainSelected ? 'bg-white/20 text-white' : 'bg-ocean-100 text-ocean-700'
+                }">${dCount}</span>
+              </button>
+            </div>
+        `;
+
+        if (isExpanded) {
+          html += `<div class="pl-7 pr-2 pb-2 pt-0.5 space-y-1">`;
+          domain.subdomains.forEach(sub => {
+            const sCount = countFor(domain.id, sub.id);
+            const eCount = countFor(domain.id, sub.id, 'easy');
+            const mCount = countFor(domain.id, sub.id, 'medium');
+            const hCount = countFor(domain.id, sub.id, 'hard');
+            const isSubSelected = state.selectedDomain === domain.id && state.selectedSubdomain === sub.id;
+
+            html += `
+              <button
+                type="button"
+                data-nav-domain="${domain.id}"
+                data-nav-sub="${sub.id}"
+                class="w-full text-left px-2.5 py-1.5 rounded-lg transition ${
+                  isSubSelected
+                    ? 'bg-ocean-600 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-ocean-100/70'
+                }"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium truncate">+ ${escapeHtml(sub.name)}</span>
+                  <span class="text-[11px] px-1.5 py-0.5 rounded-full font-semibold shrink-0 ${
+                    isSubSelected ? 'bg-white/20 text-white' : 'bg-white border border-ocean-100 text-ocean-700'
+                  }">${sCount}</span>
+                </div>
+                ${sCount > 0 ? `
+                  <div class="flex items-center gap-1.5 mt-1 text-[10px] font-medium ${isSubSelected ? 'text-ocean-100' : 'text-slate-500'}">
+                    <span>E:${eCount}</span>
+                    <span>•</span>
+                    <span>M:${mCount}</span>
+                    <span>•</span>
+                    <span>H:${hCount}</span>
+                  </div>
+                ` : ''}
+              </button>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('[data-toggle-domain]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.toggleDomain;
+          if (state.expandedDomains.has(id)) {
+            state.expandedDomains.delete(id);
+          } else {
+            state.expandedDomains.add(id);
+          }
+          renderSidebar();
+          if (window.lucide) lucide.createIcons({ root: container });
+        });
+      });
+
+      container.querySelectorAll('[data-nav-domain]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDomain = btn.dataset.navDomain;
+          state.selectedSubdomain = btn.dataset.navSub;
+          if (state.selectedDomain !== 'all') {
+            state.expandedDomains.add(state.selectedDomain);
+          }
+          if (state.selectedDomain !== 'final-mock-test') {
+            state.selectedMockTest = 'all';
+          }
+          closeMobileSidebar();
+          renderViewMode();
+        });
+      });
+    }
+
+    function updateMockTestFilter() {
+      const sel = document.getElementById('mockTestFilter');
+      if (state.selectedDomain === 'final-mock-test') {
+        sel.classList.remove('hidden');
+        const names = Array.from(new Set(
+          state.questions
+            .filter(q => q.domainId === 'final-mock-test' && (q.testName || '').trim())
+            .map(q => q.testName.trim())
+        )).sort();
+        sel.innerHTML = `<option value="all">Tất cả bộ đề</option>` +
+          names.map(n => `<option value="${escapeHtml(n)}" ${state.selectedMockTest === n ? 'selected' : ''}>${escapeHtml(n)}</option>`).join('');
+      } else {
+        sel.classList.add('hidden');
+      }
+    }
+
+    function updateHeaderAndStats() {
+      const domObj = getDomainObj(state.selectedDomain);
+      const subObj = domObj && state.selectedSubdomain !== 'all' ? getSubdomainObj(domObj.id, state.selectedSubdomain) : null;
+
+      const breadcrumb = document.getElementById('activeBreadcrumb');
+      const heading = document.getElementById('activeHeading');
+
+      if (!domObj) {
+        breadcrumb.innerHTML = `<span>Kho đề SAT Verbal</span>`;
+        heading.textContent = 'Tất cả câu hỏi';
+      } else if (!subObj) {
+        breadcrumb.innerHTML = `<span>Kho đề SAT Verbal</span><span class="text-ocean-300">/</span><span>${escapeHtml(domObj.name)}</span>`;
+        heading.textContent = domObj.name;
+      } else {
+        breadcrumb.innerHTML = `<span>Kho đề SAT Verbal</span><span class="text-ocean-300">/</span><span>${escapeHtml(domObj.name)}</span><span class="text-ocean-300">/</span><span>${escapeHtml(subObj.name)}</span>`;
+        heading.textContent = subObj.name;
+      }
+
+      const scopeList = state.questions.filter(item => {
+        if (state.selectedDomain !== 'all' && item.domainId !== state.selectedDomain) return false;
+        if (state.selectedSubdomain !== 'all' && item.subdomainId !== state.selectedSubdomain) return false;
+        if (state.selectedDomain === 'final-mock-test' && state.selectedMockTest !== 'all') {
+          if ((item.testName || '').trim() !== state.selectedMockTest) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('statTotal').textContent = scopeList.length;
+      document.getElementById('statEasy').textContent = scopeList.filter(q => q.difficulty === 'easy').length;
+      document.getElementById('statMedium').textContent = scopeList.filter(q => q.difficulty === 'medium').length;
+      document.getElementById('statHard').textContent = scopeList.filter(q => q.difficulty === 'hard').length;
+      document.getElementById('statAnswered').textContent = scopeList.filter(q => !!q.correctAnswer).length;
+
+      // Sync difficulty filter buttons
+      document.querySelectorAll('.diff-filter-btn').forEach(btn => {
+        const active = btn.dataset.diff === state.selectedDifficulty;
+        btn.className = active
+          ? 'diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-600 text-white shadow-sm'
+          : 'diff-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-ocean-50 text-ocean-700 hover:bg-ocean-100';
+      });
+
+      // Sync toggle answers button
+      const toggleBtn = document.getElementById('toggleAnswersBtn');
+      if (state.showAnswers) {
+        toggleBtn.innerHTML = `<i data-lucide="eye" class="w-4 h-4"></i><span>Đang hiện đáp án</span>`;
+        toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-ocean-200 bg-ocean-50 text-ocean-800 hover:bg-ocean-100 text-xs font-semibold transition';
+      } else {
+        toggleBtn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Đang ẩn đáp án</span>`;
+        toggleBtn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-xs font-semibold transition';
+      }
+    }
+
+    function renderQuestionsList() {
+      const container = document.getElementById('questionsContainer');
+      const list = getFilteredQuestions();
+
+      if (list.length === 0) {
+        const isBankEmpty = state.questions.length === 0;
+        const domObj = getDomainObj(state.selectedDomain);
+        const subObj = domObj && state.selectedSubdomain !== 'all' ? getSubdomainObj(domObj.id, state.selectedSubdomain) : null;
+        const targetLabel = subObj ? `${domObj.name} → ${subObj.name}` : (domObj ? domObj.name : 'kho đề');
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-ocean-200 p-10 sm:p-12 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-ocean-50 text-ocean-500 flex items-center justify-center mb-4">
+              <i data-lucide="${isBankEmpty ? 'folder-plus' : 'search-x'}" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-lg font-bold text-ocean-900">
+              ${isBankEmpty ? 'Kho đề chưa có câu hỏi nào' : 'Không tìm thấy câu hỏi phù hợp'}
+            </h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
+              ${isBankEmpty
+                ? 'Hãy chuyển sang chế độ <strong>Nhập câu hỏi</strong> để tự thêm câu hỏi SAT Verbal đầu tiên cùng đáp án vào 5 domains của bạn.'
+                : `Chưa có câu hỏi nào khớp với bộ lọc hiện tại trong <strong>${escapeHtml(targetLabel)}</strong>.`}
+            </p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                id="emptyAddBtn"
+                type="button"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold shadow-sm transition"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Nhập câu hỏi ngay</span>
+              </button>
+              ${!isBankEmpty ? `
+                <button
+                  id="emptyResetFilterBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-ocean-200 bg-white hover:bg-ocean-50 text-ocean-700 text-sm font-semibold transition"
+                >
+                  <i data-lucide="filter-x" class="w-4 h-4"></i>
+                  <span>Xóa bộ lọc</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('emptyAddBtn')?.addEventListener('click', openInputForCurrentContext);
+        document.getElementById('emptyResetFilterBtn')?.addEventListener('click', () => {
+          state.selectedDifficulty = 'all';
+          state.answerStatus = 'all';
+          state.selectedMockTest = 'all';
+          state.searchQuery = '';
+          document.getElementById('searchInput').value = '';
+          document.getElementById('answerStatusFilter').value = 'all';
+          renderViewMode();
+        });
+        return;
+      }
+
+      container.innerHTML = list.map((item, idx) => {
+        const domObj = getDomainObj(item.domainId);
+        const subObj = getSubdomainObj(item.domainId, item.subdomainId);
+        const diffMeta = getDifficultyMeta(item.difficulty);
+        const savedAns = item.correctAnswer || '';
+        const draftAns = Object.prototype.hasOwnProperty.call(state.draftAnswers, item.id)
+          ? state.draftAnswers[item.id]
+          : savedAns;
+        const isDirty = draftAns !== savedAns;
+
+        const hasOptions = ['A', 'B', 'C', 'D'].some(k => (item.options?.[k] || '').trim() !== '');
+
+        const optionsHtml = hasOptions ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+            ${['A', 'B', 'C', 'D'].map(letter => {
+              const txt = (item.options?.[letter] || '').trim();
+              const isCorrectShown = state.showAnswers && savedAns === letter;
+              return `
+                <div class="flex items-start gap-2.5 px-3 py-2 rounded-xl border text-sm ${
+                  isCorrectShown
+                    ? 'border-emerald-300 bg-emerald-50/70 text-emerald-950 font-medium'
+                    : 'border-ocean-100 bg-ocean-50/30 text-slate-700'
+                }">
+                  <span class="w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                    isCorrectShown ? 'bg-emerald-600 text-white' : 'bg-white border border-ocean-200 text-ocean-800'
+                  }">${letter}</span>
+                  <span class="leading-snug">${txt ? escapeHtml(txt) : '<em class="text-slate-400">Chưa nhập nội dung</em>'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <article class="bg-white rounded-2xl border border-ocean-100 shadow-sm hover:border-ocean-200 transition overflow-hidden fade-in" data-card-id="${item.id}">
+            <!-- Card Header -->
+            <div class="px-5 py-3.5 bg-ocean-50/40 border-b border-ocean-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-ocean-900 bg-white border border-ocean-200 px-2 py-0.5 rounded-lg">
+                  ${item.questionNumber ? `Câu #${escapeHtml(item.questionNumber)}` : `#${list.length - idx}`}
+                </span>
+                ${item.testName ? `
+                  <span class="text-xs font-semibold text-ocean-800 bg-ocean-100 px-2.5 py-0.5 rounded-full">
+                    ${escapeHtml(item.testName)}
+                  </span>
+                ` : ''}
+                <span class="text-xs font-semibold text-ocean-700 bg-white border border-ocean-100 px-2.5 py-0.5 rounded-full">
+                  ${escapeHtml(domObj?.name || item.domainId)}
+                </span>
+                <span class="text-xs font-medium text-slate-600 bg-white border border-slate-200 px-2.5 py-0.5 rounded-full">
+                  ${escapeHtml(subObj?.name || item.subdomainId)}
+                </span>
+                <span class="text-xs font-bold border px-2.5 py-0.5 rounded-full ${diffMeta.badgeClass}">
+                  ${diffMeta.label}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  data-pdf-id="${item.id}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-ocean-700 hover:bg-ocean-100 transition"
+                  title="Tải PDF cho riêng câu hỏi này"
+                >
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>PDF</span>
+                </button>
+                <button
+                  type="button"
+                  data-edit-id="${item.id}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-ocean-700 hover:bg-ocean-100 transition"
+                  title="Chỉnh sửa câu hỏi"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>Sửa</span>
+                </button>
+                <button
+                  type="button"
+                  data-delete-id="${item.id}"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+                  title="Xóa câu hỏi"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Xóa</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 space-y-3">
+              ${item.passage ? `
+                <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed passage-text">${escapeHtml(item.passage)}</div>
+              ` : ''}
+
+              <div class="text-[15px] font-semibold text-ocean-950 leading-relaxed passage-text">${escapeHtml(item.stem)}</div>
+
+              ${optionsHtml}
+
+              ${item.explanation && state.showAnswers ? `
+                <details class="mt-2 group rounded-xl border border-ocean-100 bg-ocean-50/40">
+                  <summary class="px-3.5 py-2 text-xs font-semibold text-ocean-700 cursor-pointer select-none flex items-center gap-1.5">
+                    <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+                    <span>Xem giải thích / ghi chú giáo viên</span>
+                  </summary>
+                  <div class="px-3.5 pb-3 pt-1 text-sm text-slate-700 leading-relaxed passage-text border-t border-ocean-100/80">${escapeHtml(item.explanation)}</div>
+                </details>
+              ` : ''}
+            </div>
+
+            <!-- Answer Selection & Save Bar -->
+            <div class="px-5 py-3 bg-white border-t border-ocean-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-ocean-900">Chọn đáp án:</span>
+                <div class="flex items-center gap-1.5">
+                  ${['A', 'B', 'C', 'D'].map(letter => {
+                    const isDraft = draftAns === letter;
+                    return `
+                      <button
+                        type="button"
+                        data-pick-id="${item.id}"
+                        data-pick-ans="${letter}"
+                        class="w-8 h-8 rounded-lg text-xs font-bold border-2 transition ${
+                          isDraft
+                            ? 'border-ocean-600 bg-ocean-600 text-white shadow-sm'
+                            : 'border-ocean-200 bg-white text-ocean-800 hover:bg-ocean-50'
+                        }"
+                      >${letter}</button>
+                    `;
+                  }).join('')}
+                </div>
+                <button
+                  type="button"
+                  data-save-ans-id="${item.id}"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    isDirty
+                      ? 'bg-ocean-600 hover:bg-ocean-700 text-white shadow-sm'
+                      : 'bg-ocean-50 text-ocean-700 hover:bg-ocean-100 border border-ocean-200'
+                  }"
+                >
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Lưu đáp án</span>
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 text-xs">
+                ${savedAns && state.showAnswers
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold">
+                      <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                      Đã lưu: ${savedAns}
+                    </span>`
+                  : savedAns && !state.showAnswers
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-semibold">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        Đã lưu (đang ẩn)
+                      </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-semibold">
+                        Chưa lưu đáp án
+                      </span>`
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach listeners
+      container.querySelectorAll('[data-pick-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pickId;
+          const letter = btn.dataset.pickAns;
+          const currentDraft = Object.prototype.hasOwnProperty.call(state.draftAnswers, id)
+            ? state.draftAnswers[id]
+            : (state.questions.find(x => x.id === id)?.correctAnswer || '');
+          state.draftAnswers[id] = currentDraft === letter ? '' : letter;
+          renderQuestionsList();
+          if (window.lucide) lucide.createIcons({ root: container });
+        });
+      });
+
+      container.querySelectorAll('[data-save-ans-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.saveAnsId;
+          const qObj = state.questions.find(x => x.id === id);
+          if (!qObj) return;
+          const draftVal = Object.prototype.hasOwnProperty.call(state.draftAnswers, id)
+            ? state.draftAnswers[id]
+            : (qObj.correctAnswer || '');
+          qObj.correctAnswer = draftVal;
+          qObj.updatedAt = Date.now();
+          delete state.draftAnswers[id];
+          safeSaveQuestions();
+          updateHeaderAndStats();
+          renderQuestionsList();
+          if (window.lucide) lucide.createIcons({ root: document.getElementById('viewModeSection') });
+          showToast(draftVal ? `Đã lưu đáp án "${draftVal}" cho câu hỏi.` : 'Đã xóa đáp án đã lưu.');
+        });
+      });
+
+      container.querySelectorAll('[data-pdf-id]').forEach(btn => {
+        btn.addEventListener('click', () => openPdfModal(btn.dataset.pdfId));
+      });
+
+      container.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => startEditQuestion(btn.dataset.editId));
+      });
+
+      container.querySelectorAll('[data-delete-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.pendingDeleteId = btn.dataset.deleteId;
+          const modal = document.getElementById('deleteModal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+      });
+    }
+
+    function renderViewMode() {
+      renderSidebar();
+      updateMockTestFilter();
+      updateHeaderAndStats();
+      renderQuestionsList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ==================== INPUT FORM LOGIC ====================
+    function populateDomainSelects(selectedDomId = null, selectedSubId = null) {
+      const domSel = document.getElementById('inputDomain');
+      domSel.innerHTML = DOMAINS.map(d =>
+        `<option value="${d.id}">${escapeHtml(d.name)}</option>`
+      ).join('');
+      const chosenDom = selectedDomId && getDomainObj(selectedDomId) ? selectedDomId : DOMAINS[0].id;
+      domSel.value = chosenDom;
+      populateSubdomainSelect(chosenDom, selectedSubId);
+      toggleMockTestFields();
+    }
+
+    function populateSubdomainSelect(domainId, selectedSubId = null) {
+      const subSel = document.getElementById('inputSubdomain');
+      const dom = getDomainObj(domainId) || DOMAINS[0];
+      subSel.innerHTML = dom.subdomains.map(s =>
+        `<option value="${s.id}">${escapeHtml(s.name)}</option>`
+      ).join('');
+      if (selectedSubId && dom.subdomains.some(s => s.id === selectedSubId)) {
+        subSel.value = selectedSubId;
+      }
+    }
+
+    function toggleMockTestFields() {
+      const domId = document.getElementById('inputDomain').value;
+      const box = document.getElementById('mockTestFields');
+      if (domId === 'final-mock-test') {
+        box.classList.remove('hidden');
+        box.classList.add('grid');
+        // Refresh datalist of existing test names
+        const names = Array.from(new Set(
+          state.questions
+            .filter(q => q.domainId === 'final-mock-test' && (q.testName || '').trim())
+            .map(q => q.testName.trim())
+        ));
+        document.getElementById('existingTestNames').innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+      } else {
+        box.classList.add('hidden');
+        box.classList.remove('grid');
+      }
+    }
+
+    function syncFormDifficultyButtons() {
+      document.querySelectorAll('.form-diff-btn').forEach(btn => {
+        const active = btn.dataset.formDiff === state.formDifficulty;
+        const d = btn.dataset.formDiff;
+        const activeStyle = d === 'easy'
+          ? 'border-sky-500 bg-sky-50 text-sky-900'
+          : d === 'hard'
+            ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
+            : 'border-ocean-600 bg-ocean-50 text-ocean-900';
+        btn.className = `form-diff-btn py-2.5 px-3 rounded-xl border-2 text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+          active ? activeStyle : 'border-ocean-100 bg-white text-slate-600 hover:bg-ocean-50/50'
+        }`;
+      });
+    }
+
+    function syncFormAnswerButtons() {
+      document.querySelectorAll('.form-ans-btn').forEach(btn => {
+        const active = btn.dataset.formAns === state.formAnswer;
+        btn.className = active
+          ? 'form-ans-btn py-2 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-sm shadow-sm transition'
+          : 'form-ans-btn py-2 rounded-xl border-2 border-ocean-200 bg-white text-ocean-800 font-bold text-sm hover:bg-ocean-50 transition';
+      });
+    }
+
+    function updateLivePreview() {
+      const domId = document.getElementById('inputDomain').value;
+      const subId = document.getElementById('inputSubdomain').value;
+      const domObj = getDomainObj(domId);
+      const subObj = getSubdomainObj(domId, subId);
+      const diffMeta = getDifficultyMeta(state.formDifficulty);
+      const testName = document.getElementById('inputTestName').value.trim();
+      const qNum = document.getElementById('inputQuestionNumber').value.trim();
+      const passage = document.getElementById('inputPassage').value.trim();
+      const stem = document.getElementById('inputStem').value.trim();
+      const opts = {
+        A: document.getElementById('inputOptA').value.trim(),
+        B: document.getElementById('inputOptB').value.trim(),
+        C: document.getElementById('inputOptC').value.trim(),
+        D: document.getElementById('inputOptD').value.trim()
+      };
+
+      const previewEl = document.getElementById('livePreviewCard');
+      previewEl.innerHTML = `
+        <div class="flex flex-wrap items-center gap-1.5">
+          ${qNum && domId === 'final-mock-test' ? `<span class="text-xs font-bold text-ocean-900 bg-ocean-50 border border-ocean-200 px-2 py-0.5 rounded-lg">Câu #${escapeHtml(qNum)}</span>` : ''}
+          ${testName && domId === 'final-mock-test' ? `<span class="text-xs font-semibold text-ocean-800 bg-ocean-100 px-2 py-0.5 rounded-full">${escapeHtml(testName)}</span>` : ''}
+          <span class="text-[11px] font-semibold text-ocean-700 bg-ocean-50 border border-ocean-100 px-2 py-0.5 rounded-full">${escapeHtml(domObj?.name || '')}</span>
+          <span class="text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-full">${escapeHtml(subObj?.name || '')}</span>
+          <span class="text-[11px] font-bold border px-2 py-0.5 rounded-full ${diffMeta.badgeClass}">${diffMeta.label}</span>
+        </div>
+
+        ${passage
+          ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed passage-text max-h-48 overflow-y-auto scrollbar-thin">${escapeHtml(passage)}</div>`
+          : ''}
+
+        <div class="text-sm font-semibold ${stem ? 'text-ocean-950' : 'text-slate-400 italic'} leading-relaxed passage-text">
+          ${stem ? escapeHtml(stem) : 'Nội dung câu hỏi sẽ hiển thị tại đây...'}
+        </div>
+
+        <div class="space-y-1.5">
+          ${['A', 'B', 'C', 'D'].map(letter => {
+            const isAns = state.formAnswer === letter;
+            return `
+              <div class="flex items-start gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${
+                isAns ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-medium' : 'border-ocean-100 bg-ocean-50/30 text-slate-600'
+              }">
+                <span class="w-5 h-5 rounded text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                  isAns ? 'bg-emerald-600 text-white' : 'bg-white border border-ocean-200 text-ocean-800'
+                }">${letter}</span>
+                <span class="leading-snug">${opts[letter] ? escapeHtml(opts[letter]) : '<span class="text-slate-400">Lựa chọn ' + letter + '</span>'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pt-2 border-t border-ocean-100 flex items-center justify-between text-xs">
+          <span class="text-slate-500">Đáp án đã chọn:</span>
+          ${state.formAnswer
+            ? `<span class="font-bold text-emerald-700">Đáp án ${state.formAnswer}</span>`
+            : `<span class="text-amber-700 font-medium">Chưa chọn (có thể lưu sau)</span>`}
+        </div>
+      `;
+    }
+
+    function openInputForCurrentContext() {
+      resetForm(false);
+      if (state.selectedDomain !== 'all') {
+        populateDomainSelects(
+          state.selectedDomain,
+          state.selectedSubdomain !== 'all' ? state.selectedSubdomain : null
+        );
+      } else {
+        populateDomainSelects();
+      }
+      if (state.selectedDifficulty !== 'all') {
+        state.formDifficulty = state.selectedDifficulty;
+      }
+      syncFormDifficultyButtons();
+      switchMode('input');
+    }
+
+    function startEditQuestion(id) {
+      const q = state.questions.find(x => x.id === id);
+      if (!q) return;
+      state.editingId = id;
+      document.getElementById('formHeading').textContent = 'Chỉnh sửa câu hỏi';
+      document.getElementById('saveBtnLabel').textContent = 'Cập nhật & xem';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      populateDomainSelects(q.domainId, q.subdomainId);
+      state.formDifficulty = q.difficulty || 'medium';
+      state.formAnswer = q.correctAnswer || '';
+      document.getElementById('inputTestName').value = q.testName || '';
+      document.getElementById('inputQuestionNumber').value = q.questionNumber || '';
+      document.getElementById('inputPassage').value = q.passage || '';
+      document.getElementById('inputStem').value = q.stem || '';
+      document.getElementById('inputOptA').value = q.options?.A || '';
+      document.getElementById('inputOptB').value = q.options?.B || '';
+      document.getElementById('inputOptC').value = q.options?.C || '';
+      document.getElementById('inputOptD').value = q.options?.D || '';
+      document.getElementById('inputExplanation').value = q.explanation || '';
+
+      syncFormDifficultyButtons();
+      syncFormAnswerButtons();
+      switchMode('input');
+    }
+
+    function resetForm(keepCategory = false) {
+      const prevDom = document.getElementById('inputDomain').value;
+      const prevSub = document.getElementById('inputSubdomain').value;
+      const prevDiff = state.formDifficulty;
+      const prevTest = document.getElementById('inputTestName').value;
+      const prevNum = parseInt(document.getElementById('inputQuestionNumber').value, 10);
+
+      state.editingId = null;
+      document.getElementById('formHeading').textContent = 'Nhập câu hỏi mới';
+      document.getElementById('saveBtnLabel').textContent = 'Lưu câu hỏi & xem';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+
+      document.getElementById('inputPassage').value = '';
+      document.getElementById('inputStem').value = '';
+      document.getElementById('inputOptA').value = '';
+      document.getElementById('inputOptB').value = '';
+      document.getElementById('inputOptC').value = '';
+      document.getElementById('inputOptD').value = '';
+      document.getElementById('inputExplanation').value = '';
+      state.formAnswer = '';
+
+      if (keepCategory) {
+        populateDomainSelects(prevDom, prevSub);
+        state.formDifficulty = prevDiff;
+        if (prevDom === 'final-mock-test') {
+          document.getElementById('inputTestName').value = prevTest;
+          document.getElementById('inputQuestionNumber').value = !isNaN(prevNum) ? prevNum + 1 : '';
+        }
+      } else {
+        document.getElementById('inputTestName').value = '';
+        document.getElementById('inputQuestionNumber').value = '';
+        state.formDifficulty = 'medium';
+      }
+
+      syncFormDifficultyButtons();
+      syncFormAnswerButtons();
+      updateLivePreview();
+    }
+
+    function saveFromForm(andAddAnother = false) {
+      const stem = document.getElementById('inputStem').value.trim();
+      if (!stem) {
+        showToast('Vui lòng nhập nội dung câu hỏi.', 'error');
+        document.getElementById('inputStem').focus();
+        return;
+      }
+
+      const domainId = document.getElementById('inputDomain').value;
+      const subdomainId = document.getElementById('inputSubdomain').value;
+      const testName = domainId === 'final-mock-test' ? document.getElementById('inputTestName').value.trim() : '';
+      const questionNumber = domainId === 'final-mock-test' ? document.getElementById('inputQuestionNumber').value.trim() : '';
+
+      const payload = {
+        domainId,
+        subdomainId,
+        difficulty: state.formDifficulty,
+        testName,
+        questionNumber,
+        passage: document.getElementById('inputPassage').value.trim(),
+        stem,
+        options: {
+          A: document.getElementById('inputOptA').value.trim(),
+          B: document.getElementById('inputOptB').value.trim(),
+          C: document.getElementById('inputOptC').value.trim(),
+          D: document.getElementById('inputOptD').value.trim()
+        },
+        correctAnswer: state.formAnswer || '',
+        explanation: document.getElementById('inputExplanation').value.trim(),
+        updatedAt: Date.now()
+      };
+
+      if (state.editingId) {
+        const idx = state.questions.findIndex(q => q.id === state.editingId);
+        if (idx !== -1) {
+          state.questions[idx] = { ...state.questions[idx], ...payload };
+          delete state.draftAnswers[state.editingId];
+        }
+        safeSaveQuestions();
+        showToast('Đã cập nhật câu hỏi thành công.');
+      } else {
+        state.questions.unshift({
+          id: generateId(),
+          createdAt: Date.now(),
+          ...payload
+        });
+        safeSaveQuestions();
+        showToast(andAddAnother ? 'Đã lưu! Bạn có thể nhập câu tiếp theo.' : 'Đã thêm câu hỏi vào kho đề.');
+      }
+
+      if (andAddAnother) {
+        resetForm(true);
+        document.getElementById('inputPassage').focus();
+      } else {
+        state.selectedDomain = domainId;
+        state.selectedSubdomain = subdomainId;
+        state.expandedDomains.add(domainId);
+        resetForm(false);
+        switchMode('view');
+      }
+    }
+
+    // ==================== EXPORT PDF ====================
+    function getDefaultPdfTitle(singleItem = null) {
+      if (singleItem) {
+        const sub = getSubdomainObj(singleItem.domainId, singleItem.subdomainId);
+        const prefix = singleItem.testName ? `${singleItem.testName} - ` : '';
+        const num = singleItem.questionNumber ? `Cau ${singleItem.questionNumber}` : (sub?.name || 'SAT Verbal');
+        return `SAT Verbal - ${prefix}${num}`;
+      }
+      const domObj = getDomainObj(state.selectedDomain);
+      const subObj = domObj && state.selectedSubdomain !== 'all' ? getSubdomainObj(domObj.id, state.selectedSubdomain) : null;
+      if (state.selectedDomain === 'final-mock-test' && state.selectedMockTest !== 'all') {
+        return `${state.selectedMockTest}${subObj ? ' - ' + subObj.name : ''}`;
+      }
+      if (domObj && subObj) return `SAT Verbal - ${domObj.name} (${subObj.name})`;
+      if (domObj) return `SAT Verbal - ${domObj.name}`;
+      return 'SAT Verbal Question Bank';
+    }
+
+    function getPdfPoolForScope(scope) {
+      return scope === 'all' ? [...state.questions] : getFilteredQuestions();
+    }
+
+    function updatePdfCustomCount() {
+      document.getElementById('pdfCustomCount').textContent = `(${state.pdfSelectedIds.size} đã chọn)`;
+    }
+
+    function renderPdfCustomChecklist() {
+      const container = document.getElementById('pdfCustomChecklist');
+      const pool = getFilteredQuestions().length > 0 ? getFilteredQuestions() : state.questions;
+      container.innerHTML = pool.map((item, idx) => {
+        const subObj = getSubdomainObj(item.domainId, item.subdomainId);
+        const diffMeta = getDifficultyMeta(item.difficulty);
+        const qLabel = item.questionNumber ? `Câu #${escapeHtml(item.questionNumber)}` : `#${idx + 1}`;
+        const snippet = (item.stem || '').trim().slice(0, 65) + ((item.stem || '').length > 65 ? '…' : '');
+        const checked = state.pdfSelectedIds.has(item.id) ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-ocean-50/70 cursor-pointer text-xs">
+            <input type="checkbox" data-pdf-check-id="${item.id}" class="accent-sky-600 w-3.5 h-3.5 mt-0.5 shrink-0 rounded" ${checked} />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-ocean-900">${qLabel}</span>
+                ${item.testName ? `<span class="text-[10px] bg-ocean-100 text-ocean-800 px-1.5 rounded">${escapeHtml(item.testName)}</span>` : ''}
+                <span class="text-[10px] text-slate-500">${escapeHtml(subObj?.name || '')}</span>
+                <span class="text-[10px] font-semibold text-ocean-700">${diffMeta.label}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 truncate mt-0.5">${escapeHtml(snippet)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-pdf-check-id]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.pdfCheckId;
+          if (cb.checked) state.pdfSelectedIds.add(id);
+          else state.pdfSelectedIds.delete(id);
+          updatePdfCustomCount();
+        });
+      });
+      updatePdfCustomCount();
+    }
+
+    function syncPdfScopeUi() {
+      const selectedScope = document.querySelector('input[name="pdfScope"]:checked')?.value || 'filtered';
+      const countBox = document.getElementById('pdfCountBox');
+      const customBox = document.getElementById('pdfCustomListBox');
+      if (selectedScope === 'custom') {
+        countBox.classList.add('hidden');
+        customBox.classList.remove('hidden');
+        renderPdfCustomChecklist();
+      } else {
+        countBox.classList.remove('hidden');
+        customBox.classList.add('hidden');
+        const pool = getPdfPoolForScope(selectedScope);
+        const maxVal = pool.length;
+        const limitInput = document.getElementById('pdfLimitInput');
+        limitInput.max = Math.max(1, maxVal);
+        if (!limitInput.value || Number(limitInput.value) > maxVal || Number(limitInput.value) < 1) {
+          limitInput.value = maxVal;
+        }
+        document.getElementById('pdfLimitMaxLabel').textContent = `/ ${maxVal} câu`;
+      }
+    }
+
+    function openPdfModal(singleId = null) {
+      if (state.questions.length === 0) {
+        showToast('Kho đề chưa có câu hỏi nào để xuất PDF.', 'info');
+        return;
+      }
+      state.pdfSingleId = singleId;
+      const singleItem = singleId ? state.questions.find(q => q.id === singleId) : null;
+      const filteredList = getFilteredQuestions();
+
+      document.getElementById('pdfTitleInput').value = getDefaultPdfTitle(singleItem);
+      document.getElementById('pdfFilteredCount').textContent = `(${filteredList.length} câu)`;
+      document.getElementById('pdfAllCount').textContent = `(${state.questions.length} câu)`;
+
+      const scopeSection = document.getElementById('pdfScopeSection');
+      const singleBanner = document.getElementById('pdfSingleBanner');
+      if (singleItem) {
+        scopeSection.classList.add('hidden');
+        singleBanner.classList.remove('hidden');
+      } else {
+        scopeSection.classList.remove('hidden');
+        singleBanner.classList.add('hidden');
+        state.pdfSelectedIds = new Set((filteredList.length > 0 ? filteredList : state.questions).map(q => q.id));
+        const radios = document.querySelectorAll('input[name="pdfScope"]');
+        radios.forEach(r => {
+          r.checked = filteredList.length > 0 ? r.value === 'filtered' : r.value === 'all';
+        });
+        document.getElementById('pdfLimitInput').value = filteredList.length > 0 ? filteredList.length : state.questions.length;
+        document.getElementById('pdfRandomOrder').checked = false;
+        syncPdfScopeUi();
+      }
+
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons({ root: modal });
+    }
+
+    function closePdfModal() {
+      state.pdfSingleId = null;
+      const modal = document.getElementById('pdfModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getQuestionsForPdfExport() {
+      if (state.pdfSingleId) {
+        const one = state.questions.find(q => q.id === state.pdfSingleId);
+        return one ? [one] : [];
+      }
+      const selectedScope = document.querySelector('input[name="pdfScope"]:checked')?.value || 'filtered';
+      if (selectedScope === 'custom') {
+        const pool = getFilteredQuestions().length > 0 ? getFilteredQuestions() : state.questions;
+        return pool.filter(q => state.pdfSelectedIds.has(q.id));
+      }
+      let pool = getPdfPoolForScope(selectedScope);
+      const isRandom = document.getElementById('pdfRandomOrder').checked;
+      if (isRandom) {
+        pool = [...pool];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+      const rawLimit = parseInt(document.getElementById('pdfLimitInput').value, 10);
+      const limit = !isNaN(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, pool.length) : pool.length;
+      return pool.slice(0, limit);
+    }
+
+    function buildPdfHtml(questions, options) {
+      const { title, showMeta, highlightAnswers, includeAnswerKey, includeExplanations } = options;
+      const dateStr = new Date().toLocaleDateString('vi-VN');
+
+      const questionBlocks = questions.map((item, idx) => {
+        const domObj = getDomainObj(item.domainId);
+        const subObj = getSubdomainObj(item.domainId, item.subdomainId);
+        const diffMeta = getDifficultyMeta(item.difficulty);
+        const labelNum = item.questionNumber ? `Question ${item.questionNumber}` : `Question ${idx + 1}`;
+        const savedAns = item.correctAnswer || '';
+        const hasOptions = ['A', 'B', 'C', 'D'].some(k => (item.options?.[k] || '').trim() !== '');
+
+        const metaHtml = showMeta ? `
+          <div style="font-size:10px;color:#0369a1;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:6px;">
+            ${item.testName ? `<span style="background:#e0f2fe;color:#0c4a6e;padding:2px 7px;border-radius:999px;font-weight:600;">${escapeHtml(item.testName)}</span>` : ''}
+            <span style="background:#f0f9ff;border:1px solid #bae6fd;padding:2px 7px;border-radius:999px;font-weight:600;">${escapeHtml(domObj?.name || item.domainId)}</span>
+            <span style="background:#f8fafc;border:1px solid #cbd5e1;color:#334155;padding:2px 7px;border-radius:999px;">${escapeHtml(subObj?.name || item.subdomainId)}</span>
+            <span style="background:#e0f2fe;color:#075985;padding:2px 7px;border-radius:999px;font-weight:700;">${diffMeta.label}</span>
+          </div>
+        ` : '';
+
+        const passageHtml = item.passage ? `
+          <div style="background:#f8fafc;border:1px solid #cbd5e1;border-left:3px solid #0284c7;border-radius:6px;padding:10px 12px;font-size:11.5px;line-height:1.55;color:#1e293b;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(item.passage)}</div>
+        ` : '';
+
+        const optsHtml = hasOptions ? `
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px;">
+            ${['A', 'B', 'C', 'D'].map(letter => {
+              const txt = (item.options?.[letter] || '').trim();
+              const isCorrect = highlightAnswers && savedAns === letter;
+              return `
+                <div style="display:flex;align-items:flex-start;gap:8px;padding:5px 8px;border-radius:6px;border:1px solid ${isCorrect ? '#10b981' : '#e2e8f0'};background:${isCorrect ? '#ecfdf5' : '#ffffff'};font-size:11.5px;line-height:1.45;color:${isCorrect ? '#065f46' : '#1e293b'};">
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:4px;font-size:10.5px;font-weight:700;flex-shrink:0;background:${isCorrect ? '#059669' : '#f0f9ff'};color:${isCorrect ? '#ffffff' : '#0369a1'};border:1px solid ${isCorrect ? '#059669' : '#bae6fd'};">${letter}</span>
+                  <span>${txt ? escapeHtml(txt) : '—'}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const expHtml = (includeExplanations && item.explanation) ? `
+          <div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:#f0f9ff;border:1px solid #bae6fd;font-size:11px;line-height:1.5;color:#0c4a6e;">
+            <strong style="color:#0369a1;">Giải thích / Ghi chú:</strong>
+            <div style="white-space:pre-wrap;margin-top:2px;">${escapeHtml(item.explanation)}</div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="pdf-question-block" style="margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <div style="font-size:12.5px;font-weight:700;color:#0c4a6e;">${escapeHtml(labelNum)}</div>
+              ${highlightAnswers && savedAns ? `<span style="font-size:10.5px;font-weight:700;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;padding:1px 8px;border-radius:999px;">Đáp án: ${savedAns}</span>` : ''}
+            </div>
+            ${metaHtml}
+            ${passageHtml}
+            <div style="font-size:12px;font-weight:600;line-height:1.5;color:#0f172a;white-space:pre-wrap;">${escapeHtml(item.stem)}</div>
+            ${optsHtml}
+            ${expHtml}
+          </div>
+        `;
+      }).join('');
+
+      const answerKeyHtml = includeAnswerKey ? `
+        <div class="${questions.length > 1 ? 'pdf-page-break' : ''}" style="margin-top:20px;padding-top:12px;">
+          <div style="border-bottom:2px solid #0284c7;padding-bottom:6px;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:15px;font-weight:700;color:#0c4a6e;">Answer Key — Bảng đáp án</h2>
+          </div>
+          <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+            <thead>
+              <tr style="background:#f0f9ff;color:#0c4a6e;">
+                <th style="text-align:left;padding:7px 8px;border:1px solid #bae6fd;">Câu</th>
+                <th style="text-align:left;padding:7px 8px;border:1px solid #bae6fd;">Domain / Nhánh phụ</th>
+                <th style="text-align:center;padding:7px 8px;border:1px solid #bae6fd;">Độ khó</th>
+                <th style="text-align:center;padding:7px 8px;border:1px solid #bae6fd;">Đáp án</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${questions.map((item, idx) => {
+                const domObj = getDomainObj(item.domainId);
+                const subObj = getSubdomainObj(item.domainId, item.subdomainId);
+                const diffMeta = getDifficultyMeta(item.difficulty);
+                const qLabel = item.questionNumber ? `Câu #${escapeHtml(item.questionNumber)}` : `Câu #${idx + 1}`;
+                return `
+                  <tr>
+                    <td style="padding:6px 8px;border:1px solid #e2e8f0;font-weight:600;color:#0c4a6e;">${qLabel}</td>
+                    <td style="padding:6px 8px;border:1px solid #e2e8f0;color:#334155;">${escapeHtml(domObj?.shortName || domObj?.name || '')} — ${escapeHtml(subObj?.name || '')}</td>
+                    <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;color:#0369a1;font-weight:600;">${diffMeta.label}</td>
+                    <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${item.correctAnswer ? '#047857' : '#94a3b8'};">${item.correctAnswer || '—'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '';
+
+      return `
+        <div style="font-family:Inter,Arial,sans-serif;color:#0f172a;background:#ffffff;padding:8px 4px;">
+          <div style="border-bottom:2px solid #0284c7;padding-bottom:10px;margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#0284c7;">SAT Verbal Question Bank</div>
+              <h1 style="margin:3px 0 0;font-size:19px;font-weight:700;color:#0c4a6e;line-height:1.25;">${escapeHtml(title)}</h1>
+            </div>
+            <div style="text-align:right;font-size:10.5px;color:#475569;flex-shrink:0;">
+              <div><strong>${questions.length}</strong> câu hỏi</div>
+              <div>Ngày xuất: ${dateStr}</div>
+            </div>
+          </div>
+          ${questionBlocks}
+          ${answerKeyHtml}
+        </div>
+      `;
+    }
+
+    function slugifyFilename(str) {
+      return (str || 'sat-verbal-bank')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || 'sat-verbal-bank';
+    }
+
+    async function downloadPdf() {
+      const questions = getQuestionsForPdfExport();
+      if (questions.length === 0) {
+        showToast('Không có câu hỏi nào để xuất PDF.', 'error');
+        return;
+      }
+
+      const title = document.getElementById('pdfTitleInput').value.trim() || 'SAT Verbal Question Bank';
+      const options = {
+        title,
+        showMeta: document.getElementById('pdfShowMeta').checked,
+        highlightAnswers: document.getElementById('pdfHighlightAnswers').checked,
+        includeAnswerKey: document.getElementById('pdfIncludeAnswerKey').checked,
+        includeExplanations: document.getElementById('pdfIncludeExplanations').checked
+      };
+
+      const htmlContent = buildPdfHtml(questions, options);
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = htmlContent;
+
+      if (typeof window.html2pdf === 'undefined') {
+        showToast('Không tải được thư viện xuất PDF trực tiếp. Đang mở hộp thoại in PDF...', 'info');
+        closePdfModal();
+        window.print();
+        return;
+      }
+
+      const btn = document.getElementById('confirmDownloadPdfBtn');
+      const label = document.getElementById('confirmDownloadPdfLabel');
+      btn.disabled = true;
+      label.textContent = 'Đang tạo PDF...';
+
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'fixed';
+      wrapper.style.left = '-9999px';
+      wrapper.style.top = '0';
+      wrapper.style.width = '760px';
+      wrapper.style.background = '#ffffff';
+      wrapper.innerHTML = htmlContent;
+      document.body.appendChild(wrapper);
+
+      try {
+        await window.html2pdf()
+          .set({
+            margin: [12, 12, 14, 12],
+            filename: `${slugifyFilename(title)}.pdf`,
+            image: { type: 'jpeg', quality: 0.96 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+          })
+          .from(wrapper)
+          .save();
+        showToast(`Đã tải file PDF (${questions.length} câu hỏi).`);
+        closePdfModal();
+      } catch (err) {
+        showToast('Xuất PDF gặp lỗi. Hãy thử nút "In PDF" bên cạnh.', 'error');
+      } finally {
+        wrapper.remove();
+        btn.disabled = false;
+        label.textContent = 'Tải file PDF';
+      }
+    }
+
+    function printAsPdf() {
+      const questions = getQuestionsForPdfExport();
+      if (questions.length === 0) {
+        showToast('Không có câu hỏi nào để in.', 'error');
+        return;
+      }
+      const title = document.getElementById('pdfTitleInput').value.trim() || 'SAT Verbal Question Bank';
+      const options = {
+        title,
+        showMeta: document.getElementById('pdfShowMeta').checked,
+        highlightAnswers: document.getElementById('pdfHighlightAnswers').checked,
+        includeAnswerKey: document.getElementById('pdfIncludeAnswerKey').checked,
+        includeExplanations: document.getElementById('pdfIncludeExplanations').checked
+      };
+      document.getElementById('printArea').innerHTML = buildPdfHtml(questions, options);
+      closePdfModal();
+      setTimeout(() => window.print(), 120);
+    }
+
+    // ==================== EXPORT / IMPORT JSON ====================
+    function exportJson() {
+      const dataStr = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        app: 'SAT Verbal Bank',
+        questions: state.questions
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `sat-verbal-bank-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất ${state.questions.length} câu hỏi ra file JSON.`);
+    }
+
+    function handleImportFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = Array.isArray(parsed) ? parsed : parsed.questions;
+          if (!Array.isArray(imported)) {
+            throw new Error('Invalid format');
+          }
+          const existingIds = new Set(state.questions.map(q => q.id));
+          let added = 0;
+          imported.forEach(item => {
+            if (!item || !item.stem || !item.domainId || !item.subdomainId) return;
+            const id = item.id && !existingIds.has(item.id) ? item.id : generateId();
+            existingIds.add(id);
+            state.questions.push({
+              id,
+              domainId: item.domainId,
+              subdomainId: item.subdomainId,
+              difficulty: ['easy', 'medium', 'hard'].includes(item.difficulty) ? item.difficulty : 'medium',
+              testName: item.testName || '',
+              questionNumber: item.questionNumber || '',
+              passage: item.passage || '',
+              stem: item.stem,
+              options: {
+                A: item.options?.A || '',
+                B: item.options?.B || '',
+                C: item.options?.C || '',
+                D: item.options?.D || ''
+              },
+              correctAnswer: ['A', 'B', 'C', 'D'].includes(item.correctAnswer) ? item.correctAnswer : '',
+              explanation: item.explanation || '',
+              createdAt: item.createdAt || Date.now(),
+              updatedAt: item.updatedAt || Date.now()
+            });
+            added++;
+          });
+          safeSaveQuestions();
+          renderViewMode();
+          showToast(`Đã nhập ${added} câu hỏi từ file JSON.`);
+        } catch (err) {
+          showToast('File JSON không hợp lệ. Vui lòng kiểm tra lại.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== INIT ====================
+    function init() {
+      state.questions = safeLoadQuestions();
+      populateDomainSelects();
+      syncFormDifficultyButtons();
+      syncFormAnswerButtons();
+
+      // Mode tabs
+      document.getElementById('tabViewMode').addEventListener('click', () => switchMode('view'));
+      document.getElementById('tabInputMode').addEventListener('click', () => switchMode('input'));
+      document.getElementById('quickAddBtn').addEventListener('click', openInputForCurrentContext);
+
+      // Mobile sidebar
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // View filters
+      document.querySelectorAll('.diff-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedDifficulty = btn.dataset.diff;
+          updateHeaderAndStats();
+          renderQuestionsList();
+          if (window.lucide) lucide.createIcons({ root: document.getElementById('viewModeSection') });
+        });
+      });
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderQuestionsList();
+        if (window.lucide) lucide.createIcons({ root: document.getElementById('questionsContainer') });
+      });
+
+      document.getElementById('answerStatusFilter').addEventListener('change', (e) => {
+        state.answerStatus = e.target.value;
+        renderQuestionsList();
+        if (window.lucide) lucide.createIcons({ root: document.getElementById('questionsContainer') });
+      });
+
+      document.getElementById('mockTestFilter').addEventListener('change', (e) => {
+        state.selectedMockTest = e.target.value;
+        updateHeaderAndStats();
+        renderQuestionsList();
+        if (window.lucide) lucide.createIcons({ root: document.getElementById('viewModeSection') });
+      });
+
+      document.getElementById('sortOrder').addEventListener('change', (e) => {
+        state.sortOrder = e.target.value;
+        renderQuestionsList();
+        if (window.lucide) lucide.createIcons({ root: document.getElementById('questionsContainer') });
+      });
+
+      document.getElementById('toggleAnswersBtn').addEventListener('click', () => {
+        state.showAnswers = !state.showAnswers;
+        updateHeaderAndStats();
+        renderQuestionsList();
+        if (window.lucide) lucide.createIcons({ root: document.getElementById('viewModeSection') });
+      });
+
+      // Input form bindings
+      document.getElementById('inputDomain').addEventListener('change', (e) => {
+        populateSubdomainSelect(e.target.value);
+        toggleMockTestFields();
+        updateLivePreview();
+      });
+
+      ['inputSubdomain', 'inputTestName', 'inputQuestionNumber', 'inputPassage', 'inputStem', 'inputOptA', 'inputOptB', 'inputOptC', 'inputOptD', 'inputExplanation'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateLivePreview);
+        document.getElementById(id).addEventListener('change', updateLivePreview);
+      });
+
+      document.querySelectorAll('.form-diff-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.formDifficulty = btn.dataset.formDiff;
+          syncFormDifficultyButtons();
+          updateLivePreview();
+        });
+      });
+
+      document.querySelectorAll('.form-ans-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.formAns;
+          state.formAnswer = state.formAnswer === val ? '' : val;
+          syncFormAnswerButtons();
+          updateLivePreview();
+        });
+      });
+
+      document.getElementById('clearFormAnswerBtn').addEventListener('click', () => {
+        state.formAnswer = '';
+        syncFormAnswerButtons();
+        updateLivePreview();
+      });
+
+      document.getElementById('questionForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveFromForm(false);
+      });
+
+      document.getElementById('saveAndAddAnotherBtn').addEventListener('click', () => {
+        saveFromForm(true);
+      });
+
+      document.getElementById('resetFormBtn').addEventListener('click', () => resetForm(false));
+      document.getElementById('cancelEditBtn').addEventListener('click', () => {
+        resetForm(false);
+        switchMode('view');
+      });
+
+      // Delete modal
+      document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+        state.pendingDeleteId = null;
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+        if (state.pendingDeleteId) {
+          state.questions = state.questions.filter(q => q.id !== state.pendingDeleteId);
+          delete state.draftAnswers[state.pendingDeleteId];
+          state.pendingDeleteId = null;
+          safeSaveQuestions();
+          renderViewMode();
+          showToast('Đã xóa câu hỏi khỏi kho đề.', 'info');
+        }
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      // Export PDF
+      document.getElementById('exportPdfBtn').addEventListener('click', () => openPdfModal(null));
+      document.getElementById('closePdfModalBtn').addEventListener('click', closePdfModal);
+      document.getElementById('confirmDownloadPdfBtn').addEventListener('click', downloadPdf);
+      document.getElementById('printPdfBtn').addEventListener('click', printAsPdf);
+      document.querySelectorAll('input[name="pdfScope"]').forEach(radio => {
+        radio.addEventListener('change', syncPdfScopeUi);
+      });
+      document.querySelectorAll('.pdf-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedScope = document.querySelector('input[name="pdfScope"]:checked')?.value || 'filtered';
+          const maxVal = getPdfPoolForScope(selectedScope).length;
+          const preset = btn.dataset.pdfPreset;
+          const val = preset === 'max' ? maxVal : Math.min(Number(preset), maxVal);
+          document.getElementById('pdfLimitInput').value = Math.max(1, val);
+        });
+      });
+      document.getElementById('pdfSelectAllBtn').addEventListener('click', () => {
+        const pool = getFilteredQuestions().length > 0 ? getFilteredQuestions() : state.questions;
+        state.pdfSelectedIds = new Set(pool.map(q => q.id));
+        renderPdfCustomChecklist();
+      });
+      document.getElementById('pdfClearAllBtn').addEventListener('click', () => {
+        state.pdfSelectedIds.clear();
+        renderPdfCustomChecklist();
+      });
+      document.getElementById('pdfModal').addEventListener('click', (e) => {
+        if (e.target.id === 'pdfModal') closePdfModal();
+      });
+
+      // Export / Import
+      const fileInput = document.getElementById('importFileInput');
+      document.getElementById('exportBtn').addEventListener('click', exportJson);
+      document.getElementById('exportBtnMobile').addEventListener('click', exportJson);
+      document.getElementById('importBtn').addEventListener('click', () => fileInput.click());
+      document.getElementById('importBtnMobile').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        handleImportFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Initial render
+      renderViewMode();
+      updateLivePreview();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
